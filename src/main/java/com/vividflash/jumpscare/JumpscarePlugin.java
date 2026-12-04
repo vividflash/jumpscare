@@ -77,7 +77,8 @@ public class JumpscarePlugin extends Plugin
     // The release the one-time notice below belongs to, not the packaged version.
     private static final String VERSION = "1.9";
     private static final String UPDATE_MESSAGE =
-        "Jumpscare v" + VERSION + ": Restored Old Default Sound, New One Is Now Named Stinger.";
+        "Jumpscare v" + VERSION
+            + ": Restored Old Default Sound, New One Is Now Named Stinger.";
 
     // Dark red for the one-time update notice, legible on either chatbox background.
     private static final Color UPDATE_MESSAGE_COLOR = new Color(0x8B0000);
@@ -223,7 +224,10 @@ public class JumpscarePlugin extends Plugin
     @Override
     protected void startUp()
     {
-        log.debug("[state] startUp");
+        if (log.isDebugEnabled())
+        {
+            log.debug("[state] startUp");
+        }
         running = true;
         if (log.isDebugEnabled())
         {
@@ -274,7 +278,10 @@ public class JumpscarePlugin extends Plugin
     @Override
     protected void shutDown()
     {
-        log.debug("[state] shutDown");
+        if (log.isDebugEnabled())
+        {
+            log.debug("[state] shutDown");
+        }
         running = false;
         overlayManager.remove(overlay);
         scareDeadlineNanos = 0;
@@ -306,7 +313,10 @@ public class JumpscarePlugin extends Plugin
         {
             return;
         }
-        log.debug("[migrate] running one-time migration");
+        if (log.isDebugEnabled())
+        {
+            log.debug("[migrate] running one-time migration");
+        }
         configManager.setConfiguration(CONFIG_GROUP, MIGRATION_KEY, true);
         migrateStaleChanceDefault();
         migrateOversizeDuration();
@@ -318,10 +328,7 @@ public class JumpscarePlugin extends Plugin
     {
         if (config.durationMs() > MAX_DURATION_MS)
         {
-            if (log.isDebugEnabled())
-            {
-                log.debug("[migrate] duration {} clamped to {}", config.durationMs(), MAX_DURATION_MS);
-            }
+            log.info("[migrate] duration {} clamped to {}", config.durationMs(), MAX_DURATION_MS);
             configManager.setConfiguration(CONFIG_GROUP, DURATION_KEY, MAX_DURATION_MS);
         }
     }
@@ -337,10 +344,7 @@ public class JumpscarePlugin extends Plugin
         {
             if (chance == stale)
             {
-                if (log.isDebugEnabled())
-                {
-                    log.debug("[migrate] stale chance default 1/{} reset to current default", chance);
-                }
+                log.info("[migrate] stale chance default 1/{} reset to current default", chance);
                 configManager.unsetConfiguration(CONFIG_GROUP, CHANCE_KEY);
                 configManager.setConfiguration(CONFIG_GROUP, CHANCE_KEY, config.chanceDenominator());
                 return;
@@ -457,7 +461,10 @@ public class JumpscarePlugin extends Plugin
         }
         catch (RejectedExecutionException e)
         {
-            log.debug("Executor rejected a jumpscare task, the client is shutting down");
+            if (log.isDebugEnabled())
+            {
+                log.debug("Executor rejected a jumpscare task, the client is shutting down");
+            }
         }
     }
 
@@ -915,7 +922,10 @@ public class JumpscarePlugin extends Plugin
         byte[] wav = screamBytes(forced);
         if (wav == null)
         {
-            log.debug("[sound] skipped, no sound bytes available");
+            if (log.isDebugEnabled())
+            {
+                log.debug("[sound] skipped, no sound bytes available");
+            }
             return;
         }
         // Opening a clip acquires a mixer line and buffers the whole sound, so
@@ -1104,14 +1114,14 @@ public class JumpscarePlugin extends Plugin
         {
             if (in == null)
             {
-                log.warn("Bundled {} resource not found on classpath", resource);
+                log.error("Bundled {} resource not found on classpath", resource);
                 return null;
             }
             return AnimatedImage.of(ImageIO.read(in));
         }
         catch (IOException e)
         {
-            log.warn("Failed to load bundled {}", resource, e);
+            log.error("Failed to load bundled {}", resource, e);
             return null;
         }
     }
@@ -1122,14 +1132,14 @@ public class JumpscarePlugin extends Plugin
         {
             if (in == null)
             {
-                log.warn("Bundled {} resource not found on classpath", resource);
+                log.error("Bundled {} resource not found on classpath", resource);
                 return null;
             }
             return in.readAllBytes();
         }
         catch (IOException e)
         {
-            log.warn("Failed to load bundled {}", resource, e);
+            log.error("Failed to load bundled {}", resource, e);
             return null;
         }
     }
